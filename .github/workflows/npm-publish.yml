@@ -2,30 +2,17 @@ name: NPM Publish
 
 on:
   push:
-    tags: [ '*' ]
+    tags:
+      - '**'
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18
-      - run: npm i
-      - run: npm test
-
-  publish-npm:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          registry-url: https://registry.npmjs.org/
-      - run: npm i
-      - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
-          SLACK_WEBHOOK: ${{secrets.slack_webhook}}
+  publish:
+    permissions:
+      contents: read
+      id-token: write
+    uses: janis-commerce/.github/.github/workflows/npm-publish.yml@master
+    with:
+      slack-username: Janis Views Validator
+    secrets:
+      npm_token: ${{ secrets.npm_token }}
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
