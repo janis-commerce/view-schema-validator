@@ -284,7 +284,7 @@ describe('Test validation functions', () => {
 
 	});
 
-	context('Image component expandable property', () => {
+	context('Image component attributes', () => {
 
 		const buildBrowseSchemaWithImageAttributes = attributes => {
 			const schema = JSON.parse(browseSchemaJson.toString());
@@ -292,6 +292,10 @@ describe('Test validation functions', () => {
 			image.componentAttributes = { ...image.componentAttributes, ...attributes };
 			return schema;
 		};
+
+		const isReferenceImageTypeError = ({ errors }) => errors.some(({ keyword, dataPath }) => (
+			keyword === 'type' && dataPath.endsWith('.componentAttributes.referenceImage')
+		));
 
 		it('should accept expandable as a boolean', () => {
 			const schema = buildBrowseSchemaWithImageAttributes({ expandable: true });
@@ -306,6 +310,23 @@ describe('Test validation functions', () => {
 			const schema = buildBrowseSchemaWithImageAttributes({ expandable: 'yes' });
 
 			assert.throws(() => Validator.execute(schema, true, '/test/data.json'));
+		});
+
+		it('should accept referenceImage as a boolean', () => {
+			[true, false].forEach(referenceImage => {
+				const data = Validator.execute(buildBrowseSchemaWithImageAttributes({ referenceImage }), true, '/test/data.json');
+				const image = data.fields.find(({ name }) => name === 'exampleImageWithProps');
+
+				assert.strictEqual(image.componentAttributes.referenceImage, referenceImage);
+			});
+		});
+
+		it('should error on referenceImage if it is not a boolean', () => {
+			['true', 1].forEach(referenceImage => {
+				const schema = buildBrowseSchemaWithImageAttributes({ referenceImage });
+
+				assert.throws(() => Validator.execute(schema, true, '/test/data.json'), isReferenceImageTypeError);
+			});
 		});
 
 		context('in Edit body', () => {
@@ -345,6 +366,22 @@ describe('Test validation functions', () => {
 				const schema = buildEditSchemaWithImageAttributes({ expandable: 'yes' });
 
 				assert.throws(() => Validator.execute(schema, true, '/test/data.json'));
+			});
+
+			it('should accept referenceImage as a boolean', () => {
+				[true, false].forEach(referenceImage => {
+					const data = Validator.execute(buildEditSchemaWithImageAttributes({ referenceImage }), true, '/test/data.json');
+
+					assert.strictEqual(findImage(data).componentAttributes.referenceImage, referenceImage);
+				});
+			});
+
+			it('should error on referenceImage if it is not a boolean', () => {
+				['true', 1].forEach(referenceImage => {
+					const schema = buildEditSchemaWithImageAttributes({ referenceImage });
+
+					assert.throws(() => Validator.execute(schema, true, '/test/data.json'), isReferenceImageTypeError);
+				});
 			});
 
 		});
