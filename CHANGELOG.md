@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-04
+
+### Added
+
+- **Image** `Image` fields in Browse, Edit and New schemas now accept the boolean `referenceImage` component attribute, so the field value can reference an image provided by Views (such as a platform logo) instead of a URL (https://janiscommerce.atlassian.net/browse/ATR-3142)
+
 ## [3.23.0] - 2026-11-13
 
 ### Added
