@@ -321,6 +321,13 @@ describe('Test validation functions', () => {
 			});
 		});
 
+		it('should not add referenceImage when it is not defined', () => {
+			const data = Validator.execute(buildBrowseSchemaWithImageAttributes({}), true, '/test/data.json');
+			const image = data.fields.find(({ name }) => name === 'exampleImageWithProps');
+
+			assert.ok(!('referenceImage' in image.componentAttributes));
+		});
+
 		it('should error on referenceImage if it is not a boolean', () => {
 			['true', 1].forEach(referenceImage => {
 				const schema = buildBrowseSchemaWithImageAttributes({ referenceImage });
